@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>오늘의 운세</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Pretendard", "Noto Sans KR", sans-serif;
+      background: linear-gradient(135deg, #f5f0ff, #eaf4ff);
+      color: #29263a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 30px 15px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 28px;
+      padding: 35px 30px;
+      box-shadow: 0 15px 45px rgba(70, 60, 100, 0.15);
+      text-align: center;
+    }
+
+    .icon {
+      font-size: 52px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 30px;
+    }
+
+    .date {
+      margin-top: 8px;
+      color: #817b91;
+      font-size: 14px;
+    }
+
+    .input-area {
+      margin-top: 28px;
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #ddd8e8;
+      border-radius: 13px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #8d70d6;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 15px;
+      padding: 15px;
+      border: none;
+      border-radius: 13px;
+      background: #7654c9;
+      color: white;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #6242b2;
+      transform: translateY(-1px);
+    }
+
+    #result {
+      display: none;
+      margin-top: 25px;
+      text-align: left;
+    }
+
+    .summary {
+      background: #f4efff;
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .zodiac {
+      font-size: 15px;
+      color: #7654c9;
+      font-weight: 700;
+    }
+
+    .score {
+      font-size: 38px;
+      font-weight: 800;
+      margin-top: 5px;
+    }
+
+    .fortune {
+      color: #777;
+      font-size: 14px;
+    }
+
+    .fortune-box {
+      background: #faf9fc;
+      border-radius: 15px;
+      padding: 17px;
+      margin-top: 12px;
+    }
+
+    .fortune-box strong {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 15px;
+    }
+
+    .fortune-box p {
+      margin: 0;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .lucky {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .lucky div {
+      flex: 1;
+      background: #faf9fc;
+      border-radius: 15px;
+      padding: 15px 10px;
+      font-size: 13px;
+    }
+
+    .lucky strong {
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .notice {
+      margin-top: 20px;
+      font-size: 11px;
+      color: #999;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <div class="card">
+
+    <div class="icon">🔮</div>
+    <h1>오늘의 운세</h1>
+    <div class="date" id="today"></div>
+
+    <div class="input-area">
+      <label for="birth">생년월일</label>
+      <input type="date" id="birth">
+      <button onclick="showFortune()">오늘의 운세 보기</button>
+    </div>
+
+    <div id="result">
+
+      <div class="summary">
+        <div class="zodiac" id="zodiac"></div>
+        <div class="score" id="score"></div>
+        <div class="fortune">오늘의 운세 점수</div>
+      </div>
+
+      <div class="fortune-box">
+        <strong>🌟 전체 운세</strong>
+        <p id="overall"></p>
+      </div>
+
+      <div class="fortune-box">
+        <strong>📚 학업 / 일</strong>
+        <p id="study"></p>
+      </div>
+
+      <div class="fortune-box">
+        <strong>💰 금전운</strong>
+        <p id="money"></p>
+      </div>
+
+      <div class="fortune-box">
+        <strong>❤️ 인간관계</strong>
+        <p id="relationship"></p>
+      </div>
+
+      <div class="lucky">
+        <div>
+          <strong>🍀 행운의 숫자</strong>
+          <span id="number"></span>
+        </div>
+
+        <div>
+          <strong>🎨 행운의 색</strong>
+          <span id="color"></span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="notice">
+      ※ 재미를 위한 운세 콘텐츠입니다.
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // 오늘 날짜 표시
+  const now = new Date();
+
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+
+  document.getElementById("today").textContent =
+    `${year}년 ${month}월 ${day}일`;
+
+  // 별자리 계산
+  function getZodiac(month, day) {
+
+    if ((month == 3 && day >= 21) || (month == 4 && day <= 19))
+      return "♈ 양자리";
+
+    if ((month == 4 && day >= 20) || (month == 5 && day <= 20))
+      return "♉ 황소자리";
+
+    if ((month == 5 && day >= 21) || (month == 6 && day <= 21))
+      return "♊ 쌍둥이자리";
+
+    if ((month == 6 && day >= 22) || (month == 7 && day <= 22))
+      return "♋ 게자리";
+
+    if ((month == 7 && day >= 23) || (month == 8 && day <= 22))
+      return "♌ 사자자리";
+
+    if ((month == 8 && day >= 23) || (month == 9 && day <= 22))
+      return "♍ 처녀자리";
+
+    if ((month == 9 && day >= 23) || (month == 10 && day <= 22))
+      return "♎ 천칭자리";
+
+    if ((month == 10 && day >= 23) || (month == 11 && day <= 21))
+      return "♏ 전갈자리";
+
+    if ((month == 11 && day >= 22) || (month == 12 && day <= 21))
+      return "♐ 사수자리";
+
+    if ((month == 12 && day >= 22) || (month == 1 && day <= 19))
+      return "♑ 염소자리";
+
+    if ((month == 1 && day >= 20) || (month == 2 && day <= 18))
+      return "♒ 물병자리";
+
+    return "♓ 물고기자리";
+  }
+
+  const overall = [
+    "오늘은 새로운 기회가 자연스럽게 찾아오는 날입니다. 평소보다 적극적으로 행동해보세요.",
+    "작은 변화가 좋은 결과로 이어질 수 있습니다. 익숙한 방법만 고집하지 않는 것이 좋습니다.",
+    "오늘은 주변 사람의 조언에 귀를 기울이면 좋은 흐름을 만들 수 있습니다.",
+    "계획했던 일을 하나씩 처리하기 좋은 날입니다. 서두르기보다는 차분함을 유지하세요.",
+    "예상하지 못한 곳에서 행운이 찾아올 수 있습니다. 주변의 작은 신호를 놓치지 마세요.",
+    "오늘은 집중력이 높아지는 날입니다. 중요한 일을 먼저 처리하면 만족스러운 결과를 얻을 수 있습니다."
+  ];
+
+  const study = [
+    "집중력이 좋아지는 날입니다. 어려운 과목부터 먼저 시작해보세요.",
+    "새로운 내용을 배우기에 좋은 날입니다. 모르는 부분을 그냥 넘기지 마세요.",
+    "혼자 고민하기보다 친구나 선생님에게 질문하면 더 빠르게 이해할 수 있습니다.",
+    "짧게 집중하고 충분히 쉬는 방식이 효과적입니다.",
+    "오늘 배운 내용을 정리하면 장기 기억에 큰 도움이 됩니다."
+  ];
+
+  const money = [
+    "충동적인 소비만 피한다면 안정적인 금전운입니다.",
+    "작은 절약이 생각보다 큰 도움이 되는 날입니다.",
+    "오늘은 꼭 필요한 것과 사고 싶은 것을 구분해보세요.",
+    "금전적으로 새로운 계획을 세우기 좋은 날입니다.",
+    "예상하지 못한 작은 이득이 생길 수 있습니다."
+  ];
+
+  const relationship = [
+    "먼저 말을 걸어보면 생각보다 쉽게 가까워질 수 있습니다.",
+    "상대방의 말을 끝까지 들어주는 것이 관계에 도움이 됩니다.",
+    "오늘은 솔직한 대화가 좋은 결과로 이어질 가능성이 높습니다.",
+    "가까운 사람에게 짧은 감사의 말을 전해보세요.",
+    "불필요한 오해가 생기지 않도록 표현을 조금 더 명확하게 해보세요."
+  ];
+
+  const colors = [
+    "보라색",
+    "파란색",
+    "하늘색",
+    "초록색",
+    "주황색",
+    "흰색",
+    "검은색"
+  ];
+
+  function showFortune() {
+
+    const birthInput = document.getElementById("birth").value;
+
+    if (!birthInput) {
+      alert("생년월일을 입력해주세요.");
+      return;
+    }
+
+    const birth = new Date(birthInput);
+
+    const birthMonth = birth.getMonth() + 1;
+    const birthDay = birth.getDate();
+
+    // 생년월일 + 오늘 날짜를 이용한 고정 난수
+    // 같은 날 같은 생년월일을 입력하면 같은 운세가 나옴
+    const seed =
+      birth.getFullYear() * 10000 +
+      birthMonth * 100 +
+      birthDay +
+      year * 100 +
+      (now.getMonth() + 1) +
+      day;
+
+    function randomIndex(length, offset = 0) {
+      const value =
+        Math.abs(Math.sin(seed + offset) * 100000);
+
+      return Math.floor(value) % length;
+    }
+
+    const score = 70 + randomIndex(31, 1);
+
+    document.getElementById("zodiac").textContent =
+      getZodiac(birthMonth, birthDay);
+
+    document.getElementById("score").textContent =
+      score + "점";
+
+    document.getElementById("overall").textContent =
+      overall[randomIndex(overall.length, 2)];
+
+    document.getElementById("study").textContent =
+      study[randomIndex(study.length, 3)];
+
+    document.getElementById("money").textContent =
+      money[randomIndex(money.length, 4)];
+
+    document.getElementById("relationship").textContent =
+      relationship[randomIndex(relationship.length, 5)];
+
+    document.getElementById("number").textContent =
+      randomIndex(9, 6) + 1;
+
+    document.getElementById("color").textContent =
+      colors[randomIndex(colors.length, 7)];
+
+    document.getElementById("result").style.display = "block";
+  }
+</script>
+
+</body>
+</html>
